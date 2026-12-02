@@ -1,0 +1,227 @@
+# EJER_07.1_servicio-productos_con_DOM
+
+# El banco de pruebas de la tienda
+
+En el ejercicio (EJER_06.2_servicio-productos) anterior programaste `servicio-productos.js`: un módulo de **funciones puras** que reciben el array de productos y **devuelven** un resultado (un número, un producto, una lista nueva, un objeto o una lista de errores). Ninguna tocaba la página.
+
+Ahora vas a conectar ese servicio con una página web. La página no es una aplicación terminada, sino un **banco de pruebas**: una cuadrícula de tarjetas en la que cada tarjeta es un ejercicio. Al pulsar el botón de una tarjeta, llamarás a una función del servicio e insertarás lo que devuelve en la etiqueta HTML de esa tarjeta.
+
+La práctica tiene dos partes:
+
+| Parte | Qué practicas | Ejercicios |
+| --- | --- | --- |
+| 1 | Insertar en la página lo que devuelve cada función: texto, listas, fichas y tablas | 1 a 12 |
+| 2 | Modificar una tabla ya pintada: clases, estilos, insertar, mover y eliminar filas | 13 a 22 |
+
+**Proyecto de partida**, añade tu archivo `servicio-productos.js`
+
+tienda-dom-inicial.zip
+
+## Estructura del proyecto
+
+```
+tienda-dom/
+├── index.html               ← se entrega hecho (no lo modifiques)
+├── estilos.css              ← se entrega hecho (no lo modifiques)
+├── productos.js             ← el del reto anterior
+├── servicio-productos.js    **← tu servicio del ejercicio anterior**
+├── vista.js                 ← funciones que pintan en la página a partir del servicio 
+└── main.js                  ← conecta los botones con el servicio y la vista
+```
+
+Abre `index.html` con **Live Server**: los módulos ES6 no funcionan abriendo el archivo con doble clic (`file://`).
+
+**Copia tu propio `servicio-productos.js` dentro de la carpeta.** 
+
+---
+
+## Cómo se resuelve un ejercicio
+
+Todos los ejercicios siguen los mismos tres pasos. El ejercicio 1 ya está resuelto en `main.js` como modelo:
+
+```jsx
+export const formatearPrecio = (numero) =>
+  numero.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+// =====================================================================
+// PARTE 1 · MOSTRAR LO QUE DEVUELVEN LAS FUNCIONES
+// =====================================================================
+
+// Ejercicio 1 · RESUELTO COMO MODELO
+// addEventListener('click', función) ejecuta la función cada vez que se pulsa el botón
+document.getElementById('btn-valor').addEventListener('click', () => {
+  const valor = valorAlmacen(inventario);                // 2. llamar al servicio
+  document.getElementById('salida-valor').textContent = formatearPrecio(valor); // 3. insertar lo que devuelve
+});
+```
+
+1. **Leer** los datos que haya en la tarjeta si fuera necesario (un `input`, un `select`…).
+2. Localizar el `id` del botón que nos interesa y añadirle su `addEventListener('click', función)` que ejecutará la función cada vez que se pulsa el botón. 
+3. **Llamar** a la función del punto 1 del servicio con esos datos.
+4. **Insertar** lo que devuelve en la etiqueta de salida de la tarjeta.
+
+### Reglas
+
+1. **No modifiques** `index.html`, `estilos.css` ni el servicio.
+2. **La variable `inventario`** guarda el estado de la tienda. Empieza valiendo `productos`. Cuando una función del servicio devuelva una lista nueva (agregar, eliminar, vender…), guárdala en `inventario`.
+3. **`main.js` conecta**: lee la página, llama al servicio e inserta en la vista HTML. No uses `innerHTML`: crea los elementos con `createElement` y pon el texto con `textContent`.
+
+### Qué hacer con cada tipo de devolución
+
+| Si la función devuelve… | Insértalo así | Ejemplo |
+| --- | --- | --- |
+| un `number` | `textContent` con formato | `4435,73 €` |
+| un producto (objeto) | elige qué campos mostrar | `Monitor 27" · 289,00 €` |
+| `null` | un mensaje que lo explique | `No existe ningún producto con id 99` |
+| un objeto `{ clave: valor }` | un elemento por propiedad, con `Object.entries` | `Audio: 2` |
+| un array de productos | un `<li>` por producto; si está vacío, un `<li>` que lo diga | `Sin resultados` |
+| un `string[]` de errores | un `<li>` por error, en rojo | `El nombre es obligatorio.` |
+
+### Pistas
+
+- Los `input` y `select` devuelven **siempre texto** en `.value`.  El id puede ir como texto: tu servicio ya lo acepta.
+- Una casilla de verificación se lee con `.checked` (`true` o `false`).
+- `Object.entries({ Audio: 2, Monitores: 2 })` devuelve `[['Audio', 2], ['Monitores', 2]]`.
+- Los atributos `data-*` se leen y escriben con `dataset`: en `<button data-campo="precio">`, `boton.dataset.campo` vale `'precio'`.
+- `formatearPrecio(numero)` ya está hecha en `main.js`.
+
+---
+
+## Parte 1 · Mostrar lo que devuelven las funciones
+
+Programa los ejercicios en orden. Antes de cada uno, programa en `vista.js` las funciones que necesite (su comentario indica en qué ejercicio aparecen). Con los datos originales, el resultado debe coincidir con el indicado.
+
+**Ejercicio 1 · Valor del almacén** (resuelto). `valorAlmacen` → `<output id="salida-valor">`. Resultado: `4435,73 €`.
+
+**Ejercicio 2 · Precio medio.** `precioMedio` → `<output id="salida-media">`. Resultado: `91,42 €`.
+
+**Ejercicio 3 · Producto más caro.** `productoMasCaro` → `<p id="salida-caro">`. Muestra el nombre y el precio. Si la función devuelve `null`, escribe `No hay productos`. Resultado: `Monitor 27" · 289,00 €`.
+
+**Ejercicio 4 · Productos por categoría.** `contarPorCategoria` → `<ul id="lista-categorias">`, un `<li>` por categoría. Programa antes `crearElemento` y `mostrarLista` en `vista.js`. Resultado: `Periféricos: 3`, `Monitores: 2`, `Audio: 2`, `Accesorios: 1`.
+
+**Ejercicio 5 · Productos agotados.** `productosAgotados` → `<ul id="lista-agotados">`, solo los nombres. Si no hay ninguno, `No hay productos agotados`. Resultado: `Ratón inalámbrico` y `Webcam HD`.
+
+**Ejercicio 6 · Productos en oferta.** `productosEnOferta` → `<ul id="lista-ofertas">`, con nombre y precio. Resultado: Ratón inalámbrico, Auriculares Bluetooth y Monitor 24”.
+
+**Ejercicio 7 · Ficha de un producto.** Lee el id de `#id-ficha` y llama a `obtenerProductoPorId`. Muestra la ficha en `<dl id="ficha">`: un `<dt>` y un `<dd>` por campo (Nombre, Categoría, Precio, Stock, En oferta: Sí/No). Si devuelve `null`, muestra una sola pareja `Error` / `No existe ningún producto con id …`. Programa antes `mostrarPares`.
+
+- Con el id 3: `Monitor 27"`, `Monitores`, `289,00 €`, `4 uds.`, `No`.
+- Con el id 99: el mensaje de error.
+
+**Ejercicio 8 · Buscar por nombre.** Lee `#texto-busqueda` y llama a `buscarProductos` → `<ul id="lista-busqueda">`. Resultados:
+
+- `monitor`: Monitor 27” y Monitor 24”.
+- `xyz`: `Sin resultados`.
+- Texto vacío: los 8 productos.
+
+**Ejercicio 9 · Filtrar por categoría.** El `<select id="select-categoria">` está vacío en el HTML. **Al cargar la página** (fuera de cualquier `addEventListener`), rellénalo con una opción `todas` y una por cada valor de `CATEGORIAS`; programa antes `rellenarSelect`. Al pulsar el botón, llama a `filtrarPorCategoria` → `<ul id="lista-filtrada">`. Resultado con `Audio`: Auriculares Bluetooth y Altavoces 2.1.
+
+**Ejercicio 10 · Ordenar la lista.** Hay tres botones con la clase `btn-ordenar` y un atributo `data-campo`. Con `querySelectorAll` y `forEach`, dales a los tres **el mismo manejador**: lee el campo con `dataset`, llama a `ordenarProductos` y muestra el resultado en `<ol id="lista-ordenada">`. Al ordenar por stock, muestra las unidades en vez del precio. Primeros resultados:
+
+- Por nombre: Alfombrilla XL, Altavoces 2.1, Auriculares Bluetooth.
+- Por precio: Alfombrilla XL, Ratón inalámbrico, Webcam HD.
+- Por stock: Ratón inalámbrico (0 uds.), Webcam HD (0 uds.), Altavoces 2.1 (3 uds.).
+
+**Ejercicio 11 · Resumen de la tienda.** `resumenTienda` → `<table id="tabla-resumen">`, una fila por propiedad con dos celdas: un nombre legible y el valor. Usa un objeto para traducir las claves (`total` → `Productos`, `valorAlmacen` → `Valor del almacén`…) y da formato de euros a los dos precios. Programa antes `mostrarTablaPares` con `insertRow` e `insertCell`. Resultado: Productos `8` · Unidades en stock `60` · Agotados `2` · En oferta `3` · Valor del almacén `4435,73 €` · Precio medio `91,42 €`.
+
+**Ejercicio 12 · Alta de un producto.** Rellena `#alta-categoria` al cargar con `CATEGORIAS`. 
+
+1. Construye un objeto `datos` con nombre, categoría, precio y stock (estos dos, como números).
+2. Si no hay errores, llama a `agregarProducto`, guarda el resultado en `inventario` y muestra `Alta correcta: <nombre> con id <id>` con la clase `valido`.
+
+Resultados:
+
+- Con los datos que trae el formulario: `Alta correcta: Hub USB-C con id 9`, en verde.
+- Después, el ejercicio 11 ya cuenta 9 productos.
+
+---
+
+## Parte 2 · Modificar la tabla del almacén
+
+En la parte 1 sustituías el contenido de una etiqueta. Ahora trabajarás sobre una **tabla que ya está pintada**: en lugar de volver a pintarla entera en cada ejercicio, localizarás las filas o celdas concretas y las cambiarás, moverás o eliminarás.
+
+Para encontrar la fila de un producto, cada `<tr>` guarda su id en un atributo `data-id`. Las celdas que cambian llevan una clase para localizarlas:
+
+```html
+<tr data-id="3">
+  <td>3</td>
+  <td class="celda-nombre">Monitor 27"</td>
+  <td>Monitores</td>
+  <td class="celda-precio">289,00 €</td>
+  <td class="celda-stock">4</td>
+</tr>
+```
+
+Los mensajes de esta parte se escriben en `<p id="mensaje-tabla">`, debajo de la tabla, con `mostrarMensaje` (verde si todo va bien, rojo si no).
+
+Una idea que usarás varias veces: cuando una operación no es posible (vender más unidades de las que hay, un porcentaje fuera de rango…), tu servicio devuelve **la misma lista** que recibió. Así que basta compararla con `===` para saber si ha funcionado:
+
+```jsx
+const nuevoInventario = venderProducto(inventario, id, cantidad);
+if (nuevoInventario === inventario) {
+  // no se ha podido vender
+}
+```
+
+**Ejercicio 13 · Pintar la tabla.** Programa `crearFila` y `pintarTabla` en`main.js`, y llama a `pintarTabla(inventario)` **al cargar la página**. Resultado: 8 filas con los productos originales y los precios con formato.
+
+**Ejercicio 14 · Marcar los agotados.** Con `productosAgotados`, pon la clase `agotado` a las filas de los productos agotados y **quítasela** a las demás. Pista: `classList.toggle('agotado', condición)`. Resultado: las filas 2 y 5 en rojo claro.
+
+**Ejercicio 15 · Insignias de oferta.** Para cada producto de `productosEnOferta`, añade al final de su celda de nombre un `<span class="insignia">Oferta</span>`. Programa `ponerInsignia`: si pulsas el botón dos veces, **no** debe duplicarse. Resultado: insignias en los productos 2, 4 y 7.
+
+**Ejercicio 16 · Retirar un producto.** Lee `#id-eliminar`:
+
+- Si el producto no existe, muestra `No existe ningún producto con id …` en rojo.
+- Si existe, llama a `eliminarProducto`, guarda el resultado en `inventario`, **elimina su fila** con `remove()` y muestra `Retirado: <nombre>`.
+
+Posiblemente necesites programar alguna funciónde apoyo como `mostrarMensaje`u otras.  Resultado con el id 5: `Retirado: Webcam HD` y la tabla con 7 filas. Si lo pulsas otra vez, el mensaje de error.
+
+**Ejercicio 17 · Vender y reponer.** Lee el id y las unidades. El botón *Vender* llama a `venderProducto`; *Reponer*, a `reponerStock`.
+
+- Si la operación es posible, guarda el nuevo inventario, **cambia solo el texto de la celda de stock** de esa fila y vuelve a marcar los agotados (ejercicio 14).
+- Si no lo es, muestra el error en rojo.
+
+Intenta escribir una sola función que sirva para los dos botones (pista: puede recibir la función del servicio como parámetro). Resultados con el producto 4 (stock 7):
+
+- Vender 2: `Auriculares Bluetooth: ahora hay 5 uds.`
+- Vender 50: `No se pueden vender 50 uds. de Auriculares Bluetooth (stock: 5)`.
+- Vender 5: queda a 0 y la fila pasa a estar marcada como agotada.
+- Reponer 3: vuelve a tener 3 y deja de estar agotada.
+
+**Ejercicio 18 · Rebajas por categoría.** Rellena `#descuento-categoria` al cargar con `CATEGORIAS`. Al pulsar, llama a `aplicarDescuento`.
+
+- Si el porcentaje no es válido (la lista no cambia), muestra `El porcentaje debe estar entre 1 y 100`.
+- Si lo es, guarda el inventario y, para cada producto de esa categoría, cambia el texto de su celda de precio y ponle la clase `rebajado`.
+
+Resultado con Audio al 10 %: Auriculares Bluetooth `71,99 €` y Altavoces 2.1 `58,50 €`, en verde.
+
+**Ejercicio 19 · Poner o quitar de oferta.** Lee `#id-oferta`, llama a `cambiarOferta`, guarda el inventario y, según el nuevo valor de `enOferta`, pon o quita la insignia con `ponerInsignia`. Muestra `<nombre> está en oferta` o `<nombre> ya no está en oferta`. Resultado con el id 1: la primera vez aparece la insignia en el Teclado mecánico; la segunda, desaparece.
+
+**Ejercicio 20 · Ordenar la tabla.** Lee el campo de `#orden-campo` y si `#orden-descendente` está marcada. Llama a `ordenarProductos` y **mueve las filas que ya existen** en ese orden, haciendo `append` de cada una al `<tbody>`. No crees filas nuevas: así conservan sus clases, estilos e insignias. Resultado con los datos originales, por precio y descendente: ids 3, 7, 4, 6, 1, 5, 2, 8.
+
+**Ejercicio 21 · Destacar el más caro.** Con `productoMasCaro`, destaca su fila con **estilos en línea** (propiedad `style`): fondo `#fff3c4` y texto en negrita. Antes, quita esos estilos de todas las filas (asignando `''`), para que nunca haya dos destacadas. Muestra `El más caro es Monitor 27" · 289,00 €`.
+
+**Ejercicio 22 · Restaurar.** Vuelve a poner `inventario = productos`, repinta la tabla y muestra `Tabla restaurada con los productos originales`. Tienen que desaparecer las clases, estilos e insignias y volver a haber 8 filas.
+
+---
+
+## Resultados de referencia
+
+Con los datos originales:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Valor del almacén | 4435,73 € |
+| Precio medio | 91,42 € |
+| Producto más caro | Monitor 27” · 289,00 € |
+| Productos por categoría | Periféricos: 3 · Monitores: 2 · Audio: 2 · Accesorios: 1 |
+| Agotados (filas marcadas) | Ratón inalámbrico (2) y Webcam HD (5) |
+| En oferta (insignias) | Ratón inalámbrico (2), Auriculares Bluetooth (4) y Monitor 24” (7) |
+| Alta con los datos del formulario | Hub USB-C con id 9 |
+| Descuento del 10 % en Audio | Auriculares Bluetooth: 71,99 € · Altavoces 2.1: 58,50 € |
+| Tabla por precio, descendente | ids 3, 7, 4, 6, 1, 5, 2, 8 |
+
+---
+
+## Entrega
+
+Una carpeta comprimida con los archivos de la estructura del proyecto.
