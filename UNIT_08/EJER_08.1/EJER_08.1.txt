@@ -1,0 +1,92 @@
+# EJER_08.1_Tienda_DOM
+
+# La tienda en la página
+
+**Usar el servicio de productos desde los eventos del DOM**
+
+En el ejercicio anterior, `EJER_06.2_servicio-productos` programaste `servicio-productos.js`: funciones puras que reciben el array de productos y **devuelven** un resultado. Ahora vas a usar ese servicio desde una página web. La página ya está hecha; tu trabajo está en `main.js`: escuchar los eventos, llamar al servicio y pintar con la vista.
+
+Solo se usan las operaciones básicas: **buscar, filtrar, ordenar, agregar, eliminar, cambiar la oferta, validar y calcular el valor del almacén**.
+
+EJER_08.1_Tienda_DOM.zip
+
+## Estructura
+
+Descarga y descomprime el archivo `“zip”`
+
+Luego copia dentro de la carpeta tu archivo `servicio-productos.js`del ejercicio `EJER_06.2_servicio-productos`
+
+```
+tienda-eventos/
+├── index.html              ← se entrega hecho (no lo modifiques)
+├── estilos.css             ← se entrega hecho
+├── productos.js            ← los datos del reto anterior (no lo modifiques)
+**├── servicio-productos.js   ← copia tu archivo aquí**
+├── vista.js                ← se entrega hecho: solo pinta
+└── main.js                 ← aquí trabajas tú
+```
+
+Abre `index.html` con **Live Server** (los módulos ES6 no funcionan con doble clic).
+
+## Cómo se resuelve cada evento
+
+Todos los eventos siguen los mismos tres pasos:
+
+1. **Leer** los datos de la página (`input`, `select`, el `id` del botón…).
+2. **Llamar** a una función del servicio.
+3. **Pintar** el resultado con la vista.
+
+El ejercicio 1 ya está resuelto en `main.js`:
+
+```jsx
+buscador.addEventListener('input', actualizarVista);
+```
+
+`actualizarVista()` toma el array `inventario`, le aplica búsqueda, filtro y orden, y pinta la tabla.
+
+**Puede que tu hayas puesto otros nombres a las funciones, en ese caso cambia `actualizarVista` por el nombre de tu función.**
+
+## Reglas
+
+1. No modifiques `index.html`, `vista.js` ni `productos.js`.
+2. `inventario` guarda el estado. Cuando una función del servicio devuelva una lista nueva (agregar, eliminar, cambiar oferta), guárdala en `inventario` y vuelve a pintar.
+3. El servicio **no** toca la página, y `vista.js` **no** calcula nada: la lógica está en el servicio y la conexión en `main.js`.
+
+## Ejercicios
+
+| Nº | Evento | Qué haces | Función del servicio |
+| --- | --- | --- | --- |
+| 1 | `input` | Buscar por nombre (resuelto) | `buscarProductos` |
+| 2 | `change` | Filtrar por categoría | `filtrarPorCategoria` |
+| 3 | `change` | Ordenar por nombre, precio o stock | `ordenarProductos` |
+| 4 | `click` (delegación) | Borrar un producto y cambiar su oferta | `eliminarProducto`, `cambiarOferta` |
+| 5 | `submit` | Agregar un producto nuevo | `validarProducto`, `agregarProducto` |
+
+### Ejercicio 2 · Filtrar por categoría
+
+Completa `actualizarVista()` con una línea que filtre `lista` por `filtroCategoria.value` (el valor `'todas'` ya lo entiende el servicio). Después escucha el evento `change` de `filtroCategoria` y llama a `actualizarVista`.
+
+### Ejercicio 3 · Ordenar
+
+Igual que el anterior: ordena `lista` con el valor de `orden` y escucha su evento `change`.
+
+> Pista: ¿qué diferencia hay entre `input` y `change`? Elige el evento adecuado para cada control.
+> 
+
+### Ejercicio 4 · Borrar y cambiar la oferta
+
+Los botones de cada fila se crean al pintar la tabla, así que no puedes escuchar uno a uno. Usa **delegación**: un solo escuchador `click` en `cuerpoTabla`.
+
+1. Lee la acción con `evento.target.getAttribute('data-accion')`. Si es `null`, no se ha pulsado un botón: sal con `return`.
+2. Lee el id con `evento.target.getAttribute('data-id')`. Es **texto** (`'3'`): el servicio lo acepta igual que el número `3`.
+3. Si la acción es `'borrar'`, llama a `eliminarProducto`; si es `'oferta'`, a `cambiarOferta`. Guarda el resultado en `inventario`.
+4. Vuelve a pintar con `actualizarVista()`.
+
+### Ejercicio 5 · Agregar un producto
+
+Escucha el evento `submit` del formulario.
+
+1. Evita el envío real con `evento.preventDefault()`.
+2. Crea un objeto `datos` con `nombre` (sin espacios sobrantes: `trim()`), `categoria`, `precio` (`Number(...)`), `stock` (`Number(...)`) y `enOferta` (`checked`).
+3. Valida con `validarProducto(datos)`. Pinta los errores con `vista.pintarErrores(errores, listaErrores)`.
+4. Si no hay errores: guarda `agregarProducto(inventario, datos)` en `inventario`, vacía el formulario con `formulario.reset()` y vuelve a pintar.
