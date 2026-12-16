@@ -1,0 +1,13 @@
+Pista: en el `POST` el `id` que devuelve el servidor es el número que usarás en el paso 6. Si olvidas `JSON.stringify`, el cuerpo viaja como `[object Object]` y los datos no llegan.
+
+## Ejercicio 8 Galería con «Cargar más»
+
+Apartado: los estados de una petición (ejemplos 09 y 10). Parte de tu `ej02.html`, guárdalo como `ej08.html` y amplíalo:
+
+1. Debajo de la galería añade un botón **Cargar más** y un texto que diga cuántos personajes hay cargados: `20 de 826 personajes`.
+2. Al pulsar el botón se pide la **página siguiente** y se añaden sus tarjetas **sin borrar las anteriores**. No cuentes páginas tú: la propia respuesta trae la dirección de la siguiente en `info.next`. Guárdala en una variable y úsala en la siguiente petición.
+3. Mientras se carga, el botón debe estar desactivado y debe verse el aviso `Cargando…`.
+4. Si la petición falla, muestra un aviso de error en rojo y deja el botón activo para poder reintentar.
+5. Cuando `info.next` valga `null` (última página), oculta el botón y escribe `Ya están todos los personajes.`
+
+Pista: el botón se reactiva en un bloque `finally`, así se reactiva tanto si va bien como si falla. Puedes probar el error pidiendo una dirección que no exista.

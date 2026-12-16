@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- Ejemplo 05.2 v2 · 10 — Mini aplicación: leer, crear, modificar y borrar (GET, POST, PATCH, DELETE)
+     Se abre con doble clic en el archivo (no hace falta ningún servidor). Necesita internet.
+     La API es de pruebas: responde que todo ha ido bien, pero no guarda los cambios. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lista de tareas</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+    #estado { padding: .6rem .9rem; border-radius: .4rem; background: #eef3f6; }
+    #estado.error { background: #fde8e8; color: #8a1c1c; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: .6rem; align-items: center; margin: .4rem 0; }
+    li.hecha span { text-decoration: line-through; color: #666; }
+    li span { flex: 1; }
+    form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    input[type="text"] { flex: 1; padding: .4rem; }
+  </style>
+</head>
+<body>
+  <h1>Lista de tareas</h1>
+  <form id="formulario">
+    <input type="text" id="campoTitulo" placeholder="Nueva tarea" required>
+    <button type="submit">Añadir</button>
+  </form>
+  <p id="estado" hidden></p>
+  <ul id="lista"></ul>
+  <p><small>Nota: la API de pruebas no guarda nada. Si modificas una tarea que acabas de añadir, el servidor
+  responderá con un error (¡es una buena forma de ver cómo se muestra!). Al recargar la página vuelve todo a empezar.</small></p>
+
+  <script type="module">
+    const API = 'https://jsonplaceholder.typicode.com';
+    const formulario = document.querySelector('#formulario');
+    const campoTitulo = document.querySelector('#campoTitulo');
+    const estado = document.querySelector('#estado');
+    const lista = document.querySelector('#lista');
+
+    let tareas = []; // copia local de los datos que hay en el servidor
+
+    const pedirJSON = async (url, opciones = {}) => {
+      const respuesta = await fetch(url, opciones);
+      if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+      return respuesta.json();
+    };
+    const enviarJSON = (url, metodo, datos) =>
+      pedirJSON(url, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos),
+      });
+
+    const mostrarEstado = (texto, esError = false) => {
+      estado.hidden = texto === '';
+      estado.textContent = texto;
+      estado.classList.toggle('error', esError);
+    };
+
+    const dibujar = () => {
+      lista.replaceChildren();
+      for (const tarea of tareas) {
+        const elemento = document.createElement('li');
+        elemento.dataset.id = tarea.id;
+        elemento.classList.toggle('hecha', tarea.completed);
+
+        const casilla = document.createElement('input');
+        casilla.type = 'checkbox';
+        casilla.checked = tarea.completed;
+
+        const titulo = document.createElement('span');
+        titulo.textContent = tarea.title;
+
+        const botonBorrar = document.createElement('button');
+        botonBorrar.type = 'button';
+        botonBorrar.textContent = 'Borrar';
+
+        elemento.append(casilla, titulo, botonBorrar);
+        lista.append(elemento);
+      }
+    };
+
+    // GET: cargar las tareas
+    const cargarTareas = async () => {
+      mostrarEstado('Cargando…');
+      try {
+        tareas = await pedirJSON(`${API}/todos?userId=1&_limit=8`);
+        dibujar();
+        mostrarEstado(tareas.length === 0 ? 'No hay tareas.' : '');
+      } catch (error) {
+        mostrarEstado(`No se han podido cargar las tareas. ${error.message}`, true);
+      }
+    };
+
+    // POST: crear una tarea
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      try {
+        const creada = await enviarJSON(`${API}/todos`, 'POST', {
+          title: campoTitulo.value.trim(),
+          completed: false,
+          userId: 1,
+        });
+        // Solo actualizamos la pantalla si el servidor ha respondido bien.
+        // La API de pruebas siempre devuelve id 201, así que usamos un id propio para no repetirlos.
+        tareas.push({ ...creada, id: Date.now() });
+        dibujar();
+        formulario.reset();
+        mostrarEstado('');
+      } catch (error) {
+        mostrarEstado(`No se ha podido crear la tarea. ${error.message}`, true);
+      }
+    });
+
+    // Un solo escuchador para todos los botones y casillas de la lista (delegación de eventos)
+    lista.addEventListener('click', async (evento) => {
+      const elemento = evento.target.closest('li');
+      if (!elemento) return;
+      const id = Number(elemento.dataset.id);
+      const tarea = tareas.find((t) => t.id === id);
+
+      try {
+        if (evento.target.matches('input[type="checkbox"]')) {
+          // PATCH: cambiar solo el campo "completed"
+          const modificada = await enviarJSON(`${API}/todos/${id}`, 'PATCH', { completed: evento.target.checked });
+          tarea.completed = modificada.completed;
+        } else if (evento.target.matches('button')) {
+          // DELETE: borrar la tarea
+          await pedirJSON(`${API}/todos/${id}`, { method: 'DELETE' });
+          tareas = tareas.filter((t) => t.id !== id);
+        } else {
+          return;
+        }
+        dibujar();
+        mostrarEstado('');
+      } catch (error) {
+        dibujar(); // deja la pantalla como estaba
+        mostrarEstado(`No se ha podido completar la operación. ${error.message}`, true);
+      }
+    });
+
+    cargarTareas();
+  </script>
+</body>
+</html>

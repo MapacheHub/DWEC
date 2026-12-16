@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Ejemplo 05.2 v2 · 09 — Mostrar datos de la API en la página (GET)
+     Se abre con doble clic en el archivo (no hace falta ningún servidor). Necesita internet. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Publicaciones por usuario</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+    #estado { padding: .6rem .9rem; border-radius: .4rem; background: #eef3f6; }
+    #estado.error { background: #fde8e8; color: #8a1c1c; }
+    li { margin: .35rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Publicaciones por usuario</h1>
+  <p>
+    <label>Usuario: <select id="selectorUsuario"></select></label>
+    <button id="botonError" type="button">Provocar un error 404</button>
+  </p>
+  <p id="estado" hidden></p>
+  <ul id="lista"></ul>
+
+  <script type="module">
+    const API = 'https://jsonplaceholder.typicode.com';
+    const selectorUsuario = document.querySelector('#selectorUsuario');
+    const botonError = document.querySelector('#botonError');
+    const estado = document.querySelector('#estado');
+    const lista = document.querySelector('#lista');
+
+    const pedirJSON = async (url) => {
+      const respuesta = await fetch(url);
+      if (!respuesta.ok) throw new Error(`Error ${respuesta.status} al pedir los datos`);
+      return respuesta.json();
+    };
+
+    const mostrarEstado = (texto, esError = false) => {
+      estado.hidden = texto === '';
+      estado.textContent = texto;
+      estado.classList.toggle('error', esError);
+    };
+
+    const mostrarPublicaciones = (publicaciones) => {
+      lista.replaceChildren();
+      for (const publicacion of publicaciones) {
+        const elemento = document.createElement('li');
+        elemento.textContent = publicacion.title; // textContent: nunca innerHTML con datos externos
+        lista.append(elemento);
+      }
+    };
+
+    const cargarPublicaciones = async (url) => {
+      mostrarEstado('Cargando…');
+      lista.replaceChildren();
+      try {
+        const publicaciones = await pedirJSON(url);
+        mostrarPublicaciones(publicaciones);
+        mostrarEstado(publicaciones.length === 0 ? 'No hay publicaciones.' : '');
+      } catch (error) {
+        mostrarEstado(`No se han podido cargar los datos. ${error.message}`, true);
+      }
+    };
+
+    const iniciar = async () => {
+      try {
+        const usuarios = await pedirJSON(`${API}/users`);
+        for (const usuario of usuarios) {
+          selectorUsuario.append(new Option(usuario.name, usuario.id));
+        }
+        cargarPublicaciones(`${API}/posts?userId=${selectorUsuario.value}`);
+      } catch (error) {
+        mostrarEstado(`No se ha podido cargar la lista de usuarios. ${error.message}`, true);
+      }
+    };
+
+    selectorUsuario.addEventListener('change', () => {
+      cargarPublicaciones(`${API}/posts?userId=${selectorUsuario.value}`);
+    });
+    botonError.addEventListener('click', () => cargarPublicaciones(`${API}/publicaciones-que-no-existen/1`));
+
+    iniciar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "ejem-05-2-v2",
+  "private": true,
+  "type": "module",
+  "description": "Ejemplos UT 5.2 (v2): peticiones a una API REST pública con fetch. Sin servidor propio."
+}
